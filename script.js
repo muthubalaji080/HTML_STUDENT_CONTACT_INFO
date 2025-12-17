@@ -1,28 +1,31 @@
-document.getElementById("contact-form").addEventListener("submit", function (event) {
-event.preventDefault();
-var name = document.getElementById("name").value;
-var email = document.getElementById("email").value;
-var table = document.getElementById("submitted-info").getElementsByTagName("tbody")[0];
-if (!isEmailExists(table, email)) {
-    var index = table.rows.length + 1;
-    var row = table.insertRow();
-    var cellIndex = row.insertCell(0);
-    var cell1 = row.insertCell(1);
-    var cell2 = row.insertCell(2);
-    cellIndex.innerText = index;
-    cellIndex.classList.add("index-column");
-    cell1.innerText = name;
-    cell2.innerText = email;
-    clearForm();
-} else {
-    alert("Email already exists!");
-}
-});
+// Constants for table column indices
+const COLUMNS = {
+    INDEX: 0,
+    NAME: 1,
+    EMAIL: 2
+};
 
+// Extract form data from input fields
+function getFormData() {
+    return {
+        name: document.getElementById("name").value.trim(),
+        email: document.getElementById("email").value.trim()
+    };
+}
+
+// Validate form inputs
+function validateFormData(name, email) {
+    if (!name || !email) {
+        return { valid: false, error: "Please fill in all fields!" };
+    }
+    return { valid: true };
+}
+
+// Check if email already exists in the table
 function isEmailExists(table, email) {
-    var rows = table.rows;
-    for (var i = 0; i < rows.length; i++) {
-        var rowEmail = rows[i].cells[2].innerText;
+    const rows = table.rows;
+    for (let i = 0; i < rows.length; i++) {
+        const rowEmail = rows[i].cells[COLUMNS.EMAIL].innerText;
         if (rowEmail === email) {
             return true;
         }
@@ -30,7 +33,49 @@ function isEmailExists(table, email) {
     return false;
 }
 
+// Create and insert a new contact row in the table
+function addContactToTable(table, name, email) {
+    const index = table.rows.length + 1;
+    const row = table.insertRow();
+
+    const cellIndex = row.insertCell(COLUMNS.INDEX);
+    const cellName = row.insertCell(COLUMNS.NAME);
+    const cellEmail = row.insertCell(COLUMNS.EMAIL);
+
+    cellIndex.innerText = index;
+    cellIndex.classList.add("index-column");
+    cellName.innerText = name;
+    cellEmail.innerText = email;
+}
+
+// Clear form input fields
 function clearForm() {
     document.getElementById("name").value = "";
     document.getElementById("email").value = "";
 }
+
+// Handle form submission
+document.getElementById("contact-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const { name, email } = getFormData();
+
+    // Validate inputs
+    const validation = validateFormData(name, email);
+    if (!validation.valid) {
+        alert(validation.error);
+        return;
+    }
+
+    const table = document.getElementById("submitted-info").getElementsByTagName("tbody")[0];
+
+    // Check for duplicate email
+    if (isEmailExists(table, email)) {
+        alert("Email already exists!");
+        return;
+    }
+
+    // Add contact to table and clear form
+    addContactToTable(table, name, email);
+    clearForm();
+});
